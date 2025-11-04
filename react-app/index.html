@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>ClassR: Attendance and Gamified Pointing System</title>
+		<!-- Tailwind Play CDN for quick prototyping (no build step) -->
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+		  tailwind.config = {
+		    theme: {
+		      extend: {
+		        colors: {
+		          pink: {
+		            50: '#FDF2F8',
+		            100: '#FCE7F3',
+		            200: '#FBCFE8',
+		            300: '#F9A8D4',
+		            400: '#F472B6',
+		            500: '#EC4899',
+		            600: '#DB2777',
+		            700: '#BE185D'
+		          }
+		        },
+		        backdropBlur: {
+		          sm: '4px',
+		          md: '8px'
+		        }
+		      }
+		    }
+		  }
+		</script>
+		<style>
+		  /* Liquid glass utilities and animated color blobs */
+		  .glass-panel {
+		    background: rgba(255,255,255,0.12);
+		    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+		    backdrop-filter: blur(24px) saturate(1.8);
+		    border-radius: 24px;
+		    border: 1px solid rgba(255,255,255,0.14);
+		    box-shadow: 0 12px 40px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.04);
+		  }
+
+		  @media (prefers-color-scheme: dark) {
+		    .glass-panel {
+		      background: rgba(255,255,255,0.06);
+		      border: 1px solid rgba(255,255,255,0.06);
+		      box-shadow: 0 12px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+		    }
+		  }
+
+		  .blob {
+		    position: absolute;
+		    width: 420px;
+		    height: 420px;
+		    filter: blur(40px) saturate(180%);
+		    transform: translate3d(0,0,0);
+		    opacity: 0.9;
+		    mix-blend-mode: screen;
+		    border-radius: 48% 52% 47% 53% / 51% 45% 55% 49%;
+		    animation: blobMove 14s infinite alternate ease-in-out;
+		  }
+
+		  .blob--1 { background: linear-gradient(135deg, #5eead4, #60a5fa); left: -120px; top: -60px; }
+		  .blob--2 { background: linear-gradient(135deg, #a78bfa, #f472b6); right: -100px; top: -40px; animation-duration: 18s; }
+		  .blob--3 { background: linear-gradient(135deg, #7c3aed, #06b6d4); bottom: -120px; right: 40%; animation-duration: 16s; }
+
+		  @keyframes blobMove {
+		    0% { transform: translate3d(0,0,0) scale(1) rotate(0deg); border-radius: 42% 58% 50% 50% / 48% 44% 56% 52%; }
+		    50% { transform: translate3d(30px,-20px,0) scale(1.08) rotate(8deg); border-radius: 58% 42% 57% 43% / 46% 54% 46% 54%; }
+		    100% { transform: translate3d(-20px,20px,0) scale(0.98) rotate(-6deg); border-radius: 45% 55% 41% 59% / 52% 48% 52% 48%; }
+		  }
+		</style>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.jsx"></script>
+	</body>
+</html>

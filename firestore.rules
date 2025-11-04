@@ -1,0 +1,116 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only access their own profile data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // Allow students to read user documents to find teachers (for class enrollment)
+      // Students can read any user document to check if they are teachers
+      allow read: if request.auth != null;
+      
+      // Teachers can manage their own classes, students can read all classes
+      match /classes/{classId} {
+        allow read: if request.auth != null; // Students need to read classes to see enrolled ones
+        allow write: if request.auth != null && request.auth.uid == userId; // Only teachers can write
+        
+        // Session data within classes
+        match /sessions/{sessionId} {
+          allow read: if request.auth != null; // Students need to read sessions
+          allow write: if request.auth != null && request.auth.uid == userId; // Only teachers can write
+          
+          // Attendance records within sessions
+          match /attendance/{attendanceId} {
+            allow read: if request.auth != null; // Students need to read their attendance
+            allow write: if request.auth != null && request.auth.uid == userId; // Only teachers can write
+          }
+        }
+        
+        // Session reports within classes
+        match /reports/{reportId} {
+          allow read: if request.auth != null; // Students need to read reports
+          allow write: if request.auth != null && request.auth.uid == userId; // Only teachers can write
+        }
+      }
+      
+      // Teachers can manage their own quizzes, students can read all quizzes
+      match /quizzes/{quizId} {
+        allow read: if request.auth != null; // Students need to read quizzes
+        allow write: if request.auth != null && request.auth.uid == userId; // Only teachers can write
+      }
+      
+      // Quiz attempts - teachers can read all, students can only read their own
+      match /quizAttempts/{attemptId} {
+        allow read: if request.auth != null && (
+          // Teacher can read all attempts for their quizzes
+          request.auth.uid == userId ||
+          // Student can read their own attempts
+          (resource.data.studentEmail == request.auth.token.email)
+        );
+        allow write: if request.auth != null && (
+          // Teacher can write all attempts
+          request.auth.uid == userId ||
+          // Student can only create their own attempts
+          (request.auth.token.email == request.resource.data.studentEmail)
+        );
+      }
+    }
+    
+    // Allow students to read classes from any teacher (for enrolled classes)
+    match /users/{teacherId}/classes/{classId} {
+      allow read: if request.auth != null; // Students need to read teacher classes
+      // Allow teachers to write, and allow students to update their own earnedBadges or goalRedemptions only
+      allow write: if request.auth != null && (
+        request.auth.uid == teacherId ||
+        (
+          // Only allow update (not create/delete) for students
+          request.method == 'update' &&
+          // Only allow if the only changed fields are earnedBadges or goalRedemptions
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['earnedBadges', 'goalRedemptions'])
+        )
+      );
+      
+      // Allow students to read sessions from any teacher
+      match /sessions/{sessionId} {
+        allow read: if request.auth != null; // Students need to read teacher sessions
+        allow write: if request.auth != null && request.auth.uid == teacherId; // Only teachers can write
+        
+        // Allow students to read attendance from any teacher
+        match /attendance/{attendanceId} {
+          allow read: if request.auth != null; // Students need to read teacher attendance
+          allow write: if request.auth != null && request.auth.uid == teacherId; // Only teachers can write
+        }
+      }
+      
+      // Allow students to read reports from any teacher
+      match /reports/{reportId} {
+        allow read: if request.auth != null; // Students need to read teacher reports
+        allow write: if request.auth != null && request.auth.uid == teacherId; // Only teachers can write
+      }
+    }
+    
+    // Allow students to read quizzes from any teacher
+    match /users/{teacherId}/quizzes/{quizId} {
+      allow read: if request.auth != null; // Students need to read teacher quizzes
+      allow write: if request.auth != null && request.auth.uid == teacherId; // Only teachers can write
+    }
+    
+    // Allow students to read quiz attempts from any teacher (for their own attempts)
+    match /users/{teacherId}/quizAttempts/{attemptId} {
+      allow read: if request.auth != null && (
+        // Teacher can read all attempts for their quizzes
+        request.auth.uid == teacherId ||
+        // Student can read their own attempts
+        (resource.data.studentEmail == request.auth.token.email)
+      );
+      allow write: if request.auth != null && (
+        // Teacher can write all attempts
+        request.auth.uid == teacherId ||
+        // Student can only create their own attempts
+        (request.auth.token.email == request.resource.data.studentEmail)
+      );
+    }
+    
+    // Admin functionality removed - no provisioning requests needed
+  }
+}
